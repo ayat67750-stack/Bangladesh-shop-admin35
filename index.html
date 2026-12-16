@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Bangladesh Shop</title>
+    <style>
+        :root {
+            --primary: #0f766e;
+            --dark: #0f172a;
+            --bg: #f1f5f9;
+            --border: #cbd5e1;
+            --success: #16a34a;
+            --danger: #dc2626;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background: var(--bg); color: var(--dark); padding-bottom: 40px; }
+
+        .login-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .login-box { background: #fff; padding: 28px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); width: 100%; max-width: 380px; }
+        .login-box h2 { color: var(--primary); margin-bottom: 6px; text-align: center; }
+        .login-box p { font-size: 13px; color: #64748b; text-align: center; margin-bottom: 20px; }
+
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+        input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; outline: none; }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+        
+        .btn { background: var(--primary); color: #fff; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 14px; transition: 0.2s; }
+        .btn:hover { opacity: 0.92; }
+        .btn-full { width: 100%; }
+        .btn-dark { background: var(--dark); }
+        .btn-success { background: var(--success); }
+        .btn-danger { background: var(--danger); }
+        .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+        .topbar { background: var(--dark); color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .topbar h2 { font-size: 18px; }
+        .topbar-actions { display: flex; gap: 8px; }
+        
+        .tabs { max-width: 1100px; margin: 16px auto 0; padding: 0 16px; display: flex; gap: 10px; }
+        .tab-btn { background: #fff; border: 1px solid var(--border); padding: 10px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; }
+        .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        .container { max-width: 1100px; margin: 16px auto; padding: 0 16px; display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px; }
+        .panel { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .panel h3 { font-size: 16px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
+
+        .item-card { display: flex; gap: 12px; border: 1px solid #e2e8f0; padding: 12px; border-radius: 8px; margin-bottom: 10px; align-items: center; }
+        .item-card.inactive { opacity: 0.55; background: #f8fafc; }
+        .item-card img { width: 65px; height: 65px; object-fit: cover; border-radius: 6px; background: #eee; }
+        .item-info { flex: 1; min-width: 0; }
+        .item-info h4 { font-size: 14px; }
+        .item-meta { font-size: 13px; color: #334155; margin: 3px 0; }
+        .item-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+        .backup-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #e2e8f0; }
+        .error-msg { color: var(--danger); font-size: 13px; margin-bottom: 10px; text-align: center; display: none; }
+
+        @media (max-width: 800px) {
+            .container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login Section -->
+    <div class="login-wrapper" id="loginSection">
+        <div class="login-box">
+            <h2>🔐 Admin Login</h2>
+            <p>Bangladesh Shop কন্ট্রোল প্যানেল</p>
+            <div class="error-msg" id="loginError">নাম বা পাসওয়ার্ড সঠিক নয়!</div>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>এডমিন নাম</label>
+                    <input type="text" id="adminName" placeholder="এডমিন নাম লিখুন" required>
+                </div>
+                <div class="form-group">
+                    <label>পাসওয়ার্ড</label>
+                    <input type="password" id="adminPass" placeholder="পাসওয়ার্ড লিখুন" required>
+                </div>
+                <button type="submit" class="btn btn-full">লগইন করুন</button>
+            </form>
+            <div style="text-align: center; margin-top: 14px;">
+                <a href="index.html" style="font-size: 13px; color: #64748b; text-decoration: none;">← ওয়েবসাইটে ফিরে যান</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="dashboardSection" style="display: none;">
+        <div class="topbar">
+            <h2>⚙️ Bangladesh Shop - এডমিন প্যানেল</h2>
+            <div class="topbar-actions">
+                <a href="index.html" target="_blank" class="btn btn-success btn-sm" style="text-decoration: none;">🌐 লাইভ সাইট দেখুন</a>
+                <button class="btn btn-danger btn-sm" onclick="logout()">লগআউট</button>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" id="tabProductsBtn" onclick="switchTab('products')">📦 প্রোডাক্ট ম্যানেজমেন্ট</button>
+            <button class="tab-btn" id="tabOrdersBtn" onclick="switchTab('orders')">🛒 কাস্টমার অর্ডার (<span id="orderBadgeCount">0</span>)</button>
+        </div>
+
+        <!-- Tab 1: Products Management -->
+        <div class="container" id="productsTab">
+            <div class="panel">
+                <h3 id="formHeading">➕ নতুন প্রোডাক্ট যোগ করুন</h3>
+                <form id="productForm" onsubmit="saveProduct(event)">
+                    <input type="hidden" id="editId">
+                    <div class="form-group">
+                        <label>প্রোডাক্টের নাম *</label>
+                        <input type="text" id="pName" placeholder="যেমন: প্রিমিয়াম পাঞ্জাবি" required>
+                    </div>
+                    <div class="form-group">
+                        <label>ছবির URL (Image Link) *</label>
+                        <input type="url" id="pImage" placeholder="https://..." required>
+                    </div>
+                    <div class="form-group">
+                        <label>ক্যাটাগরি *</label>
+                        <select id="pCategory" required>
+                            <option value="ইলেকট্রনিক্স">ইলেকট্রনিক্স</option>
+                            <option value="ফ্যাশন">ফ্যাশন</option>
+                            <option value="গ্যাজেট">গ্যাজেট</option>
+                            <option value="হোম ও কিচেন">হোম ও কিচেন</option>
+                        </select>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div class="form-group">
+                            <label>দাম (Price) *</label>
+                            <input type="text" id="pPrice" placeholder="যেমন: ৳ ৮৫০" required>
+                        </div>
+                        <div class="form-group">
+                            <label>অফার ব্যাজ</label>
+                            <input type="text" id="pBadge" placeholder="যেমন: ১৫% ছাড়">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>সংক্ষিপ্ত বিবরণ *</label>
+                        <textarea id="pDesc" rows="2" placeholder="পণ্যের সাইজ, কালার বা বৈশিষ্ট্য লিখুন..." required></textarea>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="submit" class="btn btn-full" id="submitBtn">সাইটে পাবলিশ করুন</button>
+                        <button type="button" class="btn btn-dark" id="cancelEditBtn" style="display: none;" onclick="resetForm()">বাতিল</button>
+                    </div>
+                </form>
+
+                <div class="backup-bar">
+                    <button class="btn btn-dark btn-sm" onclick="exportJSON()">⬇️ ব্যাকআপ ডাউনলোড (JSON)</button>
+                    <label class="btn btn-success btn-sm" style="margin: 0; cursor: pointer;">
+                        ⬆️ ব্যাকআপ আপলোড (Import)
+                        <input type="file" accept=".json" onchange="importJSON(event)" style="display: none;">
+                    </label>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>📦 আপনার প্রোডাক্ট তালিকা (<span id="totalCount">0</span>)</h3>
+                <div id="adminProductList"></div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Customer Orders -->
+        <div class="container" id="ordersTab" style="display: none; grid-template-columns: 1fr;">
+            <div class="panel">
+                <h3>🛒 কাস্টমারদের অর্ডার তালিকা</h3>
+                <div id="adminOrderList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_USER = "শেহজাদ আওয়াল";
+        const ADMIN_PASS = ";_45#%6y[?76";
+        const LOGIN_KEY = 'bs_admin_logged_in';
+        const STORAGE_KEY = 'bangladesh_shop_products';
+        const ORDERS_KEY = 'bangladesh_shop_orders';
+
+        if (localStorage.getItem(LOGIN_KEY) === 'true') {
+            showDashboard();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('adminName').value.trim();
+            const passInput = document.getElementById('adminPass').value;
+
+            if (nameInput === ADMIN_USER && passInput === ADMIN_PASS) {
+                localStorage.setItem(LOGIN_KEY, 'true');
+                document.getElementById('loginError').style.display = 'none';
+                showDashboard();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem(LOGIN_KEY);
+            location.reload();
+        }
+
+        function showDashboard() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('dashboardSection').style.display = 'block';
+            renderAdminList();
+            renderOrderList();
+        }
+
+        function switchTab(tab) {
+            document.getElementById('productsTab').style.display = tab === 'products' ? 'grid' : 'none';
+            document.getElementById('ordersTab').style.display = tab === 'orders' ? 'grid' : 'none';
+            document.getElementById('tabProductsBtn').classList.toggle('active', tab === 'products');
+            document.getElementById('tabOrdersBtn').classList.toggle('active', tab === 'orders');
+            if (tab === 'orders') renderOrderList();
+        }
+
+        function getProducts() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            return saved ? JSON.parse(saved) : [];
+        }
+
+        function setProducts(list) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            renderAdminList();
+        }
+
+        function saveProduct(e) {
+            e.preventDefault();
+            const products = getProducts();
+            const editId = document.getElementById('editId').value;
+
+            const productData = {
+                id: editId ? Number(editId) : Date.now(),
+                name: document.getElementById('pName').value.trim(),
+                image: document.getElementById('pImage').value.trim(),
+                category: document.getElementById('pCategory').value,
+                price: document.getElementById('pPrice').value.trim(),
+                badge: document.getElementById('pBadge').value.trim(),
+                desc: document.getElementById('pDesc').value.trim(),
+                active: true
+            };
+
+            if (editId) {
+                const index = products.findIndex(p => p.id === Number(editId));
+                if (index !== -1) {
+                    productData.active = products[index].active;
+                    products[index] = productData;
+                }
+            } else {
+                products.unshift(productData);
+            }
+
+            setProducts(products);
+            resetForm();
+            alert(editId ? 'প্রোডাক্ট আপডেট হয়েছে!' : 'নতুন প্রোডাক্ট পাবলিশ হয়েছে!');
+        }
+
+        function editProduct(id) {
+            const p = getProducts().find(item => item.id === id);
+            if (!p) return;
+
+            document.getElementById('editId').value = p.id;
+            document.getElementById('pName').value = p.name;
+            document.getElementById('pImage').value = p.image;
+            document.getElementById('pCategory').value = p.category;
+            document.getElementById('pPrice').value = p.price;
+            document.getElementById('pBadge').value = p.badge || '';
+            document.getElementById('pDesc').value = p.desc;
+
+            document.getElementById('formHeading').textContent = '✏️ প্রোডাক্ট এডিট করুন';
+            document.getElementById('submitBtn').textContent = 'আপডেট সেভ করুন';
+            document.getElementById('cancelEditBtn').style.display = 'inline-block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetForm() {
+            document.getElementById('productForm').reset();
+            document.getElementById('editId').value = '';
+            document.getElementById('formHeading').textContent = '➕ নতুন প্রোডাক্ট যোগ করুন';
+            document.getElementById('submitBtn').textContent = 'সাইটে পাবলিশ করুন';
+            document.getElementById('cancelEditBtn').style.display = 'none';
+        }
+
+        function toggleActive(id) {
+            const products = getProducts();
+            const index = products.findIndex(p => p.id === id);
+            if (index !== -1) {
+                products[index].active = products[index].active === false ? true : false;
+                setProducts(products);
+            }
+        }
+
+        function deleteProduct(id) {
+            if (confirm('আপনি কি নিশ্চিতভাবে এই প্রোডাক্টটি ডিলিট করতে চান?')) {
+                const products = getProducts().filter(p => p.id !== id);
+                setProducts(products);
+            }
+        }
+
+        function renderAdminList() {
+            const products = getProducts();
+            document.getElementById('totalCount').textContent = products.length;
+            const listEl = document.getElementById('adminProductList');
+
+            if (products.length === 0) {
+                listEl.innerHTML = '<p style="color:#64748b; font-size:14px;">এখনো কোনো প্রোডাক্ট যোগ করা হয়নি।</p>';
+                return;
+            }
+
+            listEl.innerHTML = products.map(p => `
+                <div class="item-card ${p.active === false ? 'inactive' : ''}">
+                    <img src="${p.image}" alt="" onerror="this.src='https://via.placeholder.com/80?text=No+Img'">
+                    <div class="item-info">
+                        <h4>${p.name}</h4>
+                        <div class="item-meta">${p.category} • <strong>${p.price}</strong> • ${p.active === false ? '🔴 Hidden' : '🟢 Active'}</div>
+                        <div class="item-actions">
+                            <button class="btn btn-dark btn-sm" onclick="editProduct(${p.id})">Edit</button>
+                            <button class="btn btn-sm" style="background:#f59e0b;" onclick="toggleActive(${p.id})">${p.active === false ? 'Show' : 'Hide'}</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderOrderList() {
+            const orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]');
+            document.getElementById('orderBadgeCount').textContent = orders.length;
+            const listEl = document.getElementById('adminOrderList');
+
+            if (orders.length === 0) {
+                listEl.innerHTML = '<p style="color:#64748b; font-size:14px;">এখনো কোনো অর্ডার আসেনি।</p>';
+                return;
+            }
+
+            listEl.innerHTML = orders.map((o, idx) => `
+                <div class="item-card" style="flex-direction: column; align-items: flex-start;">
+                    <div style="display:flex; justify-content:space-between; width:100%; font-size:13px;">
+                        <strong>🆔 ${o.orderId} (${o.date})</strong>
+                        <span style="padding:2px 8px; border-radius:4px; font-weight:700; background:${o.status === 'Delivered' ? '#dcfce7' : '#fef3c7'}; color:${o.status === 'Delivered' ? '#166534' : '#92400e'};">${o.status}</span>
+                    </div>
+                    <div class="item-meta"><strong>পণ্য:</strong> ${o.productName} (${o.price}) • <strong>সাইজ:</strong> <span style="background:#e0f2fe; color:#0369a1; padding:1px 6px; border-radius:4px; font-weight:700;">${o.size || 'N/A'}</span></div>
+                    <div class="item-meta"><strong>কাস্টমার:</strong> ${o.customerName} | 📞 <a href="tel:${o.phone}">${o.phone}</a></div>
+                    ${o.email ? `<div class="item-meta"><strong>ইমেইল:</strong> <a href="mailto:${o.email}">${o.email}</a></div>` : ''}
+                    <div class="item-meta"><strong>জেলা:</strong> ${o.district || ''} | <strong>থানা:</strong> ${o.thana || ''}</div>
+                    <div class="item-meta"><strong>ডেলিভারি ঠিকানা:</strong> ${o.address}</div>
+                    <div class="item-actions">
+                        <button class="btn btn-success btn-sm" onclick="toggleOrderStatus(${idx})">${o.status === 'Pending' ? '✅ Delivered মার্ক করুন' : '↩️ Pending করুন'}</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteOrder(${idx})">ডিলিট</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleOrderStatus(index) {
+            const orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]');
+            if (orders[index]) {
+                orders[index].status = orders[index].status === 'Pending' ? 'Delivered' : 'Pending';
+                localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+                renderOrderList();
+            }
+        }
+
+        function deleteOrder(index) {
+            if (confirm('অর্ডারটি ডিলিট করতে চান?')) {
+                const orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]');
+                orders.splice(index, 1);
+                localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+                renderOrderList();
+            }
+        }
+
+        function exportJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(getProducts(), null, 2));
+            const a = document.createElement('a');
+            a.setAttribute("href", dataStr);
+            a.setAttribute("download", "bangladesh_shop_products.json");
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        setProducts(imported);
+                        alert('ব্যাকআপ সফলভাবে ইমপোর্ট হয়েছে!');
+                    } else {
+                        alert('সঠিক JSON ফাইল নয়।');
+                    }
+                } catch (err) {
+                    alert('ফাইল পড়তে সমস্যা হয়েছে।');
+                }
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>
